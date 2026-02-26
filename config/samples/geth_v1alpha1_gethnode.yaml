@@ -1,0 +1,36 @@
+apiVersion: geth.example.com/v1alpha1
+kind: GethNode
+metadata:
+  name: geth-mainnet
+spec:
+  image: ethereum/client-go:v1.14.11
+  replicas: 1
+
+  service:
+    http: true
+    ws: false
+    authrpc: false
+
+  storage:
+    storage:
+      data:
+        size: 1Ti
+        storageClass: premium-ssd
+      ancient:
+        size: 1Ti
+        storageClass: standard-hdd
+
+  syncPolicy:
+    bootstrapArgs:
+      - --syncmode=snap
+      - --gcmode=full
+    targetArgs:
+      - --syncmode=full
+      - --gcmode=archive
+    finalityCheck:
+      requireNotSyncing: true
+      maxLagBlocks: 3
+      headAgeSeconds: 120
+
+  extraArgs:
+    - --cache=4096

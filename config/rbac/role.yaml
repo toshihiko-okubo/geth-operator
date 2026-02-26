@@ -1,0 +1,32 @@
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: manager-role
+rules:
+- apiGroups:
+  - geth.example.com
+  resources:
+  - gethnodes
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - patch
+  - update
+  - watch
+- apiGroups:
+  - geth.example.com
+  resources:
+  - gethnodes/finalizers
+  verbs:
+  - update
+- apiGroups:
+  - geth.example.com
+  resources:
+  - gethnodes/status
+  verbs:
+  - get
+  - patch
+  - update

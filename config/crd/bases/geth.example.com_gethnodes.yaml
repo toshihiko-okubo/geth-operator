@@ -1,0 +1,156 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.20.1
+  name: gethnodes.geth.example.com
+spec:
+  group: geth.example.com
+  names:
+    kind: GethNode
+    listKind: GethNodeList
+    plural: gethnodes
+    singular: gethnode
+  scope: Namespaced
+  versions:
+  - name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: GethNode is the Schema for the gethnodes API
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: spec defines the desired state of GethNode
+            properties:
+              chain:
+                description: 'Chain/network: used only for labels/args helpers (optional)'
+                type: string
+              extraArgs:
+                description: ExtraArgs are appended to both phases.
+                items:
+                  type: string
+                type: array
+              image:
+                type: string
+              replicas:
+                format: int32
+                type: integer
+              service:
+                properties:
+                  authrpc:
+                    description: AuthRPC / Engine API (optional)
+                    type: boolean
+                  http:
+                    description: RPC HTTP endpoint
+                    type: boolean
+                  ws:
+                    description: WS endpoint
+                    type: boolean
+                type: object
+              storage:
+                properties:
+                  ancient:
+                    properties:
+                      size:
+                        type: string
+                      storageClass:
+                        type: string
+                    type: object
+                  data:
+                    properties:
+                      size:
+                        type: string
+                      storageClass:
+                        type: string
+                    type: object
+                type: object
+              syncPolicy:
+                properties:
+                  bootstrapArgs:
+                    description: |-
+                      BootstrapMode: geth args for bootstrap phase.
+                      Example: ["--syncmode=snap","--gcmode=full"]
+                    items:
+                      type: string
+                    type: array
+                  finalityCheck:
+                    description: When to switch.
+                    properties:
+                      headAgeSeconds:
+                        description: 'HeadAgeSeconds: fetch latest block timestamp
+                          and ensure "now - ts <= HeadAgeSeconds"'
+                        format: int64
+                        type: integer
+                      maxLagBlocks:
+                        description: |-
+                          MaxLagBlocks: compare currentBlock to highestBlock (from eth_syncing result)
+                          Switch if highest-current <= MaxLagBlocks
+                        format: int64
+                        type: integer
+                      requireNotSyncing:
+                        description: Require eth_syncing == false
+                        type: boolean
+                    type: object
+                  targetArgs:
+                    description: |-
+                      TargetMode: geth args for target phase.
+                      Example: ["--syncmode=full","--gcmode=archive"]
+                    items:
+                      type: string
+                    type: array
+                type: object
+            type: object
+          status:
+            description: status defines the observed state of GethNode
+            properties:
+              lastTransitionTime:
+                format: date-time
+                type: string
+              message:
+                type: string
+              observedStatefulSetRevision:
+                type: string
+              phase:
+                type: string
+              sync:
+                properties:
+                  currentBlock:
+                    format: int64
+                    type: integer
+                  headTime:
+                    format: int64
+                    type: integer
+                  highestBlock:
+                    format: int64
+                    type: integer
+                  lastChecked:
+                    format: date-time
+                    type: string
+                  notSyncing:
+                    type: boolean
+                type: object
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

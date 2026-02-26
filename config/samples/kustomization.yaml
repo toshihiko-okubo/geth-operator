@@ -1,0 +1,4 @@
+## Append samples of your project ##
+resources:
+- geth_v1alpha1_gethnode.yaml
+# +kubebuilder:scaffold:manifestskustomizesamples
